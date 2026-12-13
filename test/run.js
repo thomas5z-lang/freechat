@@ -538,8 +538,9 @@ async function fakeFetch(url, opts = {}) {
     assert(!(await tr.run('ordner_freigeben', { pfad: '/', grund: 'x' }, ctx)).ok, 'ganzes Laufwerk nie');
     // Befehle starten standardmäßig im Dateien-Ordner auf dem Stick, Werkzeuge im PATH
     fs.mkdirSync(path.join(store.dir, 'werkzeuge', 'meintool', 'bin'), { recursive: true });
-    const cmd = await tr.run('befehl_ausfuehren', { befehl: 'pwd; echo "$PATH"', zweck: 'test' }, ctx);
-    assert(cmd.ok && cmd.ausgabe.split('\n')[0] === fs.realpathSync(store.filesDir) && cmd.ausgabe.includes(path.join('werkzeuge', 'meintool', 'bin')), JSON.stringify(cmd));
+    const WIN = process.platform === 'win32';
+    const cmd = await tr.run('befehl_ausfuehren', { befehl: WIN ? '(Get-Location).Path; $env:PATH' : 'pwd; echo "$PATH"', zweck: 'test' }, ctx);
+    assert(cmd.ok && cmd.ausgabe.split(/\r?\n/)[0].trim().toLowerCase() === fs.realpathSync(store.filesDir).toLowerCase() && cmd.ausgabe.includes(path.join('werkzeuge', 'meintool', 'bin')), JSON.stringify(cmd));
     assert(!(await tr.run('befehl_ausfuehren', { befehl: 'pwd', zweck: 't', ordner: '/etc' }, ctx)).ok, 'fremder Arbeitsordner nur mit Freigabe');
     // Download: nur https, landet portabel auf dem Stick
     assert(!(await tr.run('herunterladen', { url: 'http://example.org/x.zip', zweck: 't' }, ctx)).ok);
@@ -590,7 +591,7 @@ async function fakeFetch(url, opts = {}) {
     const env = commandEnv(path.join(store.dir, 'werkzeuge'), true);
     assert(env.npm_config_cache.startsWith(store.dir) && env.ELECTRON_CACHE.startsWith(store.dir) && env.ELECTRON_BUILDER_CACHE.startsWith(store.dir));
     assert(!commandEnv(path.join(store.dir, 'werkzeuge'), false).npm_config_cache || !commandEnv(path.join(store.dir, 'werkzeuge'), false).npm_config_cache.startsWith(store.dir), 'ohne Turbo keine Umleitung');
-    const c1 = await tr.run('befehl_ausfuehren', { befehl: 'echo "$npm_config_cache"', zweck: 't', max_minuten: 15 }, ctx);
+    const c1 = await tr.run('befehl_ausfuehren', { befehl: process.platform === 'win32' ? '$env:npm_config_cache' : 'echo "$npm_config_cache"', zweck: 't', max_minuten: 15 }, ctx);
     assert(c1.ok && c1.ausgabe.includes(path.join('werkzeuge', '_cache', 'npm')), JSON.stringify(c1));
   }
 
