@@ -541,7 +541,7 @@ async function fakeFetch(url, opts = {}) {
     const WIN = process.platform === 'win32';
     const cmd = await tr.run('befehl_ausfuehren', { befehl: WIN ? '(Get-Location).Path; $env:PATH' : 'pwd; echo "$PATH"', zweck: 'test' }, ctx);
     assert(cmd.ok && cmd.ausgabe.split(/\r?\n/)[0].trim().toLowerCase() === fs.realpathSync.native(store.filesDir).toLowerCase() && cmd.ausgabe.includes(path.join('werkzeuge', 'meintool', 'bin')), JSON.stringify(cmd));
-    assert(!(await tr.run('befehl_ausfuehren', { befehl: 'pwd', zweck: 't', ordner: '/etc' }, ctx)).ok, 'fremder Arbeitsordner nur mit Freigabe');
+    assert(!(await tr.run('befehl_ausfuehren', { befehl: 'pwd', zweck: 't', ordner: process.platform === 'win32' ? 'C:\\Windows' : '/etc' }, ctx)).ok, 'fremder Arbeitsordner nur mit Freigabe');
     // Download: nur https, landet portabel auf dem Stick
     assert(!(await tr.run('herunterladen', { url: 'http://example.org/x.zip', zweck: 't' }, ctx)).ok);
     const JSZip = require('jszip'); const z = new JSZip(); z.file('tool/bin/hallo.txt', 'hi'); const zipBuf = await z.generateAsync({ type: 'nodebuffer' });
