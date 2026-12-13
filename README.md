@@ -100,7 +100,7 @@ Kurze Erklärvideos (Deutsch, Hochformat) – Werbevideo und „FreeChat erklär
 
 ## Selbst bauen
 
-Voraussetzungen: [Node.js](https://nodejs.org) 20 oder neuer, Git.
+Voraussetzungen: [Node.js](https://nodejs.org) 22 oder neuer, Git.
 
 ```powershell
 git clone https://github.com/thomas5z-lang/freechat.git
@@ -111,7 +111,7 @@ npm start           # FreeChat direkt starten (Daten landen in .\FreeChat-Daten)
 npm run build:win   # portable dist\FreeChat.exe
 ```
 
-Bei jedem Versions-Tag (`v*`) baut GitHub Actions automatisch die Windows-Version.
+Bei jedem Versions-Tag (`v1.0.3` usw.) baut GitHub Actions automatisch die Windows-Version.
 
 ### Aufbau
 
