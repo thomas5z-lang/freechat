@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'none'">
+<title>FreeChat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div class="brand"><img src="icon.png" alt=""><span>FreeChat</span></div>
+      <button class="icon-btn" id="btnCollapse" title="Seitenleiste ein-/ausblenden">⟨</button>
+    </div>
+    <button id="btnNew" class="new-chat"><span>＋</span> Neuer Chat</button>
+    <div class="sb-search"><input id="chatSearch" placeholder="Chats durchsuchen…"></div>
+    <div class="sb-label" id="sbLabel">Verlauf</div>
+    <nav id="chatList"></nav>
+    <div class="sb-foot">
+      <div class="disk" id="disk" hidden></div>
+      <button class="sb-btn" id="btnFiles"><i data-i="folder"></i> Meine Dateien</button>
+      <button class="sb-btn" id="btnBackup" title="Chats, Gedächtnis, Einstellungen (ohne Schlüssel) und Dateien als ZIP sichern"><i data-i="save"></i> Sichern</button>
+      <div class="sb-row">
+        <button class="sb-btn" id="btnSettings"><i data-i="settings"></i> Einstellungen</button>
+        <button class="sb-btn theme-btn" id="btnTheme" title="Hell / Dunkel umschalten"><i data-i="sun"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <button class="icon-btn" id="btnExpand" title="Seitenleiste einblenden"><i data-i="menu"></i></button>
+      <div id="chatTitle" title="Doppelklick zum Umbenennen"></div>
+      <div id="modelStatus"></div>
+    </header>
+
+    <section id="scroller">
+      <div id="welcome">
+        <img src="icon.png" class="welcome-logo" alt="">
+        <h1 id="greeting">Wie kann ich helfen?</h1>
+        <div class="suggestions">
+          <button data-p="Erstelle mir eine Excel-Tabelle als Haushaltsbuch mit Einnahmen, Ausgaben und Summenformeln."><i data-i="table"></i> Excel-Haushaltsbuch</button>
+          <button data-p="Schreib mir ein Word-Dokument mit einer Kündigung für ein Fitnessstudio-Abo (Platzhalter: Max Mustermann)."><i data-i="doc"></i> Word-Kündigung</button>
+          <button data-p="Programmiere mir ein kleines Python-Programm, das alle Dateien in einem Ordner nach Datum sortiert umbenennt."><i data-i="code"></i> Kleines Programm</button>
+          <button data-p="Erkläre mir einfach, wie ein ESP32 funktioniert."><i data-i="bulb"></i> Etwas erklären</button>
+        </div>
+        <div class="first-steps" id="firstSteps" hidden>
+          <b>Noch keine Schlüssel eingetragen.</b> FreeChat braucht mindestens einen kostenlosen API-Schlüssel (z. B. von Google oder Groq).
+          <div class="btns"><button class="btn primary" id="btnHelpWelcome"><i data-i="doc" data-s="16"></i> Anleitung öffnen</button><button class="btn" id="btnKeysWelcome">Schlüssel eintragen</button></div>
+        </div>
+      </div>
+      <div id="messages"></div>
+    </section>
+
+    <footer id="composer">
+      <div class="work-bar" id="workBar" hidden>
+        <span class="work-spin"></span>
+        <span class="work-text" id="workText">Arbeitet …</span>
+        <span class="work-time" id="workTime"></span>
+        <button class="btn work-stop" id="btnWorkStop" title="Antwort / Aufgabe sofort stoppen"><i data-i="stop" data-s="14"></i> Stopp</button>
+      </div>
+      <div id="permissions"></div>
+      <div class="box" id="box">
+        <div id="attachBar"></div>
+        <textarea id="input" rows="1" placeholder="Schreib FreeChat eine Nachricht…" spellcheck="true"></textarea>
+        <div class="box-row">
+          <div class="left">
+            <button class="icon-btn attach-btn" id="btnAttach" title="Datei oder Bild anhängen (oder einfach hineinziehen / Strg+V)"><i data-i="clip"></i></button>
+            <div class="tpl-wrap"><button class="icon-btn" id="btnTpl" title="Vorlagen (Strg+Leertaste)"><i data-i="template"></i></button><div class="tpl-menu" id="tplMenu" hidden></div></div>
+ <button class="icon-btn turbo-btn nacht-btn" id="btnNacht" hidden title="Nachtmodus: das lokale Modell arbeitet die Aufgabe ohne Rückfragen ab (sichere Schritte werden automatisch erlaubt, alles andere abgelehnt). Ideal für große Aufgaben über Nacht."><i data-i="moon" data-s="16"></i> <span>Nacht</span></button>
+        <button class="icon-btn turbo-btn" id="btnTurbo" hidden title="Turbo an/aus: bezahltes Modell + Arbeitsmodus"><i data-i="zap" data-s="16"></i> <span>Turbo</span></button>
+            <button class="icon-btn" id="btnMic" title="Diktieren (sprechen statt tippen) – nochmal klicken zum Beenden. Die Aufnahme wird zur Texterkennung an Groq geschickt."><i data-i="mic"></i></button>
+            <select id="modelSelect" title="Modell wählen"></select>
+            <label class="toggle" title="Werkzeuge: Dateien, Programme, Word, Excel, Gedächtnis"><input type="checkbox" id="toolsToggle"><span><i data-i="wrench" data-s="15"></i> Werkzeuge</span></label>
+          </div>
+          <button id="btnSend" title="Senden (Enter)">↑</button>
+        </div>
+      </div>
+      <div class="disclaimer">Kostenlose Modelle können Fehler machen – wichtige Infos bitte prüfen.</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Einstellungen -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="dialog">
+    <div class="dlg-head">
+      <h2>Einstellungen</h2>
+      <button class="icon-btn" data-close><i data-i="close"></i></button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="keys">Schlüssel</button>
+      <button class="tab" data-tab="models">Modelle</button>
+      <button class="tab" data-tab="behavior">Verhalten</button>
+      <button class="tab" data-tab="sender">Absender</button>
+      <button class="tab" data-tab="memory">Gedächtnis</button>
+      <button class="tab" data-tab="mcp">MCP</button>
+      <button class="tab" data-tab="turbo">Turbo</button>
+      <button class="tab" data-tab="about">Info</button>
+    </div>
+
+    <div class="tab-body" data-body="keys">
+      <p class="muted">Die Schlüssel bleiben nur auf diesem Stick/PC in <code>FreeChat-Daten</code> und werden nur an den jeweiligen Anbieter geschickt.</p>
+      <div class="btns" style="justify-content:flex-start"><button class="btn" id="btnHelpKeysTop"><i data-i="doc" data-s="16"></i> Anleitung: So bekommst du kostenlose Schlüssel</button>
+      <button class="btn primary" id="btnImportKeys"><i data-i="file" data-s="16"></i> Schlüssel aus Datei importieren…</button></div>
+      <div id="importResult" class="muted small"></div>
+      <div id="keyFields"></div>
+      <details class="help">
+        <summary>Wie bekomme ich kostenlose Schlüssel?</summary>
+        <p><a id="btnHelpKeys">Ausführliche Schritt-für-Schritt-Anleitung öffnen ↗</a></p>
+        <ol>
+          <li><b>Google AI Studio</b>: Mit Google-Konto anmelden → „Get API key“ → „Create API key“. Kostenlos, gute deutsche Antworten.</li>
+          <li><b>Groq</b>: Konto anlegen → „API Keys“ → „Create API Key“. Kostenlos und sehr schnell.</li>
+          <li><b>NVIDIA</b>: Bei build.nvidia.com anmelden → „Get API Key“. Viele große offene Modelle, Startguthaben kostenlos.</li>
+          <li><b>OpenRouter</b>: Konto anlegen → „Keys“ → „Create Key“. Viele „:free“-Modelle. Wichtig: unter <i>Settings → Privacy</i> die kostenlosen Modelle erlauben, sonst sind viele gesperrt. Mit einmalig mind. 10 $ Guthaben steigt das Tageslimit deutlich.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="tab-body" data-body="models" hidden>
+      <div class="sortmode">
+        <label class="check"><input type="radio" name="sortMode" value="quality"> <span><b>Beste Modelle zuerst</b> (empfohlen) – über alle Anbieter nach Güte sortiert</span></label>
+        <label class="check"><input type="radio" name="sortMode" value="provider"> <span>Nach Anbieter-Reihenfolge (unten einstellbar), innerhalb nach Güte</span></label>
+      </div>
+      <div class="row-between">
+        <p class="muted">★ = immer zuerst, Haken weg = nie benutzen. „Güte“ = geschätzte Intelligenz (höher = besser).</p>
+        <div class="btns">
+          <button class="btn" id="btnResetPauses">Pausen aufheben</button>
+          <button class="btn" id="btnRefreshModels">↻ Neu laden</button>
+        </div>
+      </div>
+      <div id="providerOrder"></div>
+      <div id="modelTable"></div>
+    </div>
+
+    <div class="tab-body" data-body="behavior" hidden>
+      <label class="field">Anweisung an die KI (System-Prompt)
+        <textarea id="sysPrompt" rows="6"></textarea>
+      </label>
+      <div class="grid2">
+        <label class="field">Kreativität (Temperatur): <b id="tempVal"></b>
+          <input type="range" id="temp" min="0" max="1.5" step="0.1">
+        </label>
+        <label class="field">Wartezeit bis Wechsel (Sekunden)
+          <input type="number" id="timeout" min="10" max="300">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="toolsSetting"> <span>Werkzeuge erlauben (Dateien, Programme, Word, Excel, Gedächtnis)</span></label>
+      <h3>Internet</h3>
+      <label class="check"><input type="checkbox" id="webSetting"> <span>Im Internet suchen und Webseiten lesen (kostenlos, ohne Schlüssel)</span></label>
+      <label class="field">Optional: Brave-Search-Schlüssel für bessere Suchergebnisse (kostenloses Kontingent auf brave.com/search/api)
+        <input type="password" id="braveKey" placeholder="leer lassen = kostenlose Suche ohne Schlüssel">
+      </label>
+      <h3>PC-Steuerung</h3>
+      <label class="check"><input type="radio" name="pcControl" value="ask"> <span>Befehle ausführen und Programme öffnen – <b>jede Aktion muss ich freigeben</b></span></label>
+      <label class="check"><input type="radio" name="pcControl" value="off"> <span>Aus</span></label>
+      <p class="muted small">Gefährliche Befehle (Löschen mit Unterordnern, Formatieren, Registry, Herunterfahren …) werden immer einzeln abgefragt und rot markiert – auch wenn du „Für diesen Chat erlauben“ gewählt hast.</p>
+      <h3>ESP32-Projekte</h3>
+      <label class="check"><input type="checkbox" id="esp32Setting"> <span>ESP32 programmieren (kompilieren, hochladen, seriellen Monitor lesen)</span></label>
+      <div class="esp32-box"><span id="esp32State" class="muted small">…</span> <button class="btn" id="btnEsp32Setup">Jetzt einrichten</button></div>
+      <pre id="esp32Log" class="esp32-log" hidden></pre>
+      <h3>Erweiterungen</h3>
+      <p class="muted small">Weniger Werkzeuge = zuverlässigere Antworten der kostenlosen Modelle. Schalte nur ein, was du brauchst.</p>
+      <label class="check"><input type="checkbox" id="extBuero"> <span>Büro – PowerPoint, Word/Excel bearbeiten, E-Mail-Entwürfe, Termine (.ics), Diagramme, PDF aus Office, QR-Codes</span></label>
+      <label class="check"><input type="checkbox" id="extAlltag"> <span>Alltag – Erinnerungen, Rechner &amp; Umrechner, Elektronik-Formeln</span></label>
+      <label class="check"><input type="checkbox" id="extModding"> <span>Modding – Minecraft-Bedrock-Add-ons, Landwirtschafts-Simulator-25-Mods</span></label>
+      <label class="check"><input type="checkbox" id="extScreen"> <span>Bildschirmsteuerung (Experiment, nur Windows) – FreeChat sieht den Bildschirm und bedient Maus &amp; Tastatur. Jede Aktion wird erfragt. Notbremse: <b>Strg+Alt+Esc</b> oder Maus in die linke obere Ecke. Braucht ein Modell mit Bilderkennung (z. B. Gemini).</span></label>
+      <div id="reminderList" class="small"></div>
+      <h3>Arbeitsmodus</h3>
+      <p class="muted small">FreeChat plant größere Aufgaben, arbeitet sie Schritt für Schritt ab, prüft die Ergebnisse und zeigt eine Abhakliste. Gearbeitet wird auf dem Stick; Software wird portabel nach <code>FreeChat-Daten/werkzeuge</code> geladen. Feste Installationen auf dem PC und fremde Ordner nur nach ausdrücklicher Freigabe. Mit einem Turbo-Modell ist der Arbeitsmodus immer an.</p>
+      <label class="switch-row"><span class="switch"><input type="checkbox" id="agentFree"><i></i></span> <span>Arbeitsmodus auch mit den kostenlosen Modellen<br><span class="muted small">Die freien Modelle verlieren bei langen Aufgaben eher den Faden – für kurze Aufgaben klappt es aber oft.</span></span></label>
+      <div class="field">Dauerhaft freigegebene Ordner außerhalb des Sticks
+        <div id="folderList" class="small"></div>
+        <div class="btns" style="justify-content:flex-start"><button class="btn" id="btnFolderAdd"><i data-i="folder" data-s="16"></i> Ordner freigeben …</button></div>
+        <span class="muted small">Gilt nur auf diesem PC sinnvoll. Für einzelne Chats fragt FreeChat selbst nach.</span>
+      </div>
+      <h3>Design</h3>
+      <label class="check"><input type="radio" name="theme" value="dunkel"> <span>Dunkel</span></label>
+      <label class="check"><input type="radio" name="theme" value="hell"> <span>Hell</span></label>
+      <label class="check"><input type="radio" name="theme" value="system"> <span>Wie Windows</span></label>
+      <h3>Akzentfarbe</h3>
+      <p class="muted small">Farbe für Knöpfe, Markierungen und Hervorhebungen. Wirkt sofort.</p>
+      <div class="palette" id="palette"></div>
+      <h3>Sprache / Language</h3>
+      <label class="check"><input type="radio" name="sprache" value="de"> <span>Deutsch</span></label>
+      <label class="check"><input type="radio" name="sprache" value="en"> <span>English</span></label>
+      <h3>Vorlagen</h3>
+      <p class="muted small">Erscheinen über den Vorlagen-Knopf im Eingabefeld. Teile in [eckigen Klammern] sind Platzhalter – der erste wird nach dem Einfügen markiert, damit du ihn direkt überschreiben kannst.</p>
+      <div id="vorlagenList"></div>
+      <div class="btns"><button class="btn" id="btnVorlageAdd">＋ Vorlage</button><button class="btn" id="btnVorlagenReset">Standard wiederherstellen</button></div>
+      <div class="btns end"><button class="btn primary" id="btnSaveBehavior">Speichern</button></div>
+    </div>
+
+    <div class="tab-body" data-body="sender" hidden>
+      <p class="muted">Dein Absender für Briefe nach DIN 5008 (Kündigungen, Anfragen …). Wird nur hier auf dem Stick gespeichert. Leer = Platzhalter „Max Mustermann“.</p>
+      <div class="grid2">
+        <label class="field">Name<input type="text" id="abs_name" placeholder="Max Mustermann"></label>
+        <label class="field">Straße und Hausnummer<input type="text" id="abs_strasse" placeholder="Musterstraße 1"></label>
+        <label class="field">PLZ und Ort<input type="text" id="abs_plz_ort" placeholder="12345 Musterstadt"></label>
+        <label class="field">Ort für die Datumszeile<input type="text" id="abs_ort" placeholder="Musterstadt"></label>
+        <label class="field">Telefon (optional)<input type="text" id="abs_telefon"></label>
+        <label class="field">E-Mail (optional)<input type="text" id="abs_email"></label>
+      </div>
+      <div class="btns end"><button class="btn primary" id="btnSaveSender">Speichern</button></div>
+    </div>
+
+    <div class="tab-body" data-body="memory" hidden>
+      <p class="muted">Das merkt sich FreeChat dauerhaft über alle Chats hinweg. Du kannst im Chat auch einfach sagen „Merk dir …“ oder „Vergiss …“.</p>
+      <div id="memoryList"></div>
+      <div class="add-row"><input id="memNew" placeholder="Neue Notiz…"><button class="btn" id="btnMemAdd">Hinzufügen</button></div>
+    </div>
+
+    <div class="tab-body" data-body="mcp" hidden>
+      <p class="muted">MCP-Server erweitern FreeChat um weitere Werkzeuge (z. B. Dateisystem, GitHub, Datenbanken). Format wie bei Claude Desktop. Jeder Aufruf muss freigegeben werden. Viele Server brauchen <a href="#" id="nodeLink">Node.js</a> auf dem PC.</p>
+      <label class="check"><input type="checkbox" id="mcpSetting"> <span>MCP-Server verwenden</span></label>
+      <div id="mcpStatus"></div>
+      <label class="field">mcp.json
+        <textarea id="mcpText" rows="12" spellcheck="false" class="mono"></textarea>
+      </label>
+      <div class="btns end"><button class="btn" id="btnMcpReconnect">↻ Neu verbinden</button><button class="btn primary" id="btnMcpSave">Speichern & verbinden</button></div>
+    </div>
+
+    <div class="tab-body" data-body="turbo" hidden>
+      <div class="turbo-warn"><b>Turbo ist optional und kostet Geld.</b> Mit einem eigenen, bezahlten Schlüssel eines Anbieters deiner Wahl (z. B. OpenAI, Claude, OpenRouter, DeepSeek). Turbo wird <b>nie automatisch</b> benutzt – nur solange du es einschaltest (Schalter hier oder Turbo-Knopf im Eingabefeld) oder selbst ein Turbo-Modell wählst. Aus = FreeChat ist wieder komplett kostenlos.</div>
+      <label class="switch-row"><span class="switch"><input type="checkbox" id="turboEnabled"><i></i></span> <span><b>Turbo</b> <span class="muted" id="turboOnText">aus</span><br><span class="muted small">Wirkt sofort: An = das beste Modell deines Turbo-Anbieters antwortet, und der <b>Arbeitsmodus</b> ist an – FreeChat erledigt größere Aufgaben selbstständig in vielen Schritten (immer mit Freigaben). Aus = zurück zu den kostenlosen Modellen.</span></span></label>
+      <div class="keyrow">
+        <div class="kh"><b>Anbieter</b><a id="turboKeyLink" hidden>Schlüssel holen ↗</a></div>
+        <div class="presets" id="turboPresets"></div>
+        <label class="field">Adresse (URL)
+          <input type="text" id="turboUrl" placeholder="https://api.openai.com/v1" spellcheck="false">
+        </label>
+        <label class="field">Schlüssel</label>
+        <div class="kin"><input type="password" id="turboKey" placeholder="Schlüssel einfügen…" spellcheck="false"><button class="btn" id="btnTurboShow"><i data-i="eye"></i></button></div>
+        <div class="keystate" id="turboState"></div>
+        <details class="help"><summary>Modell fehlt in der Liste? Modellnamen von Hand eintragen</summary>
+          <p class="muted small">Ein Name pro Zeile, genau so, wie ihn der Anbieter schreibt (z. B. <code>gpt-6.2-sol</code>). Nötig nur bei Anbietern, die keine Modell-Liste liefern.</p>
+          <textarea id="turboManual" rows="3" spellcheck="false"></textarea>
+        </details>
+      </div>
+      <div class="grid2">
+        <label class="field">Monatliches Ausgabenlimit (US-Dollar)
+          <input type="number" id="turboLimit" min="0" step="0.5">
+        </label>
+        <label class="field">Kostenbremse pro Aufgabe (US-Dollar)
+          <input type="number" id="turboTask" min="0" step="0.5" title="Alle X $ fragt FreeChat bei längeren Aufgaben nach, ob es weitermachen soll. 0 = keine Bremse">
+          <span class="muted small">Alle so viele $ fragt FreeChat nach, ob es weitermachen soll (0 = aus).</span>
+        </label>
+        <div class="field">Verbrauch diesen Monat
+          <div class="turbo-usage"><b id="turboSpent">–</b> <span class="muted small" id="turboCalls"></span> <button class="btn" id="btnTurboReset">Zähler zurücksetzen</button></div>
+        </div>
+      </div>
+      <p class="muted small">Die Kosten werden aus den Token-Zahlen der Anbieter und den hinterlegten Preisen (Stand Dez. 2026) geschätzt und nur hier auf dem Stick gezählt. Maßgeblich ist immer die Abrechnung des Anbieters – setze dort zusätzlich ein Limit.</p>
+      <details class="help"><summary>Hinterlegte Preise (US-Dollar pro 1 Mio. Token)</summary><div id="turboPrices"></div></details>
+      <div class="btns end"><button class="btn primary" id="btnSaveTurbo">Anbieter speichern &amp; testen</button></div>
+    </div>
+
+    <div class="tab-body" data-body="about" hidden>
+      <p><b>FreeChat</b> <span id="ver"></span> – ein kleiner KI-Chat mit kostenlosen Online-Modellen.</p>
+      <p class="muted">Erstellt von <b>ZeroCool</b>. Open Source (MIT).</p>
+      <div class="btns"><button class="btn primary" id="btnHelp"><i data-i="doc" data-s="16"></i> Anleitung öffnen</button></div>
+      <p class="muted small">Datenordner: <code id="dataDir"></code></p>
+      <p class="muted small">FreeChat speichert alles (Chats, Gedächtnis, Dateien, Schlüssel, interner Cache) nur in diesem Ordner neben der FreeChat.exe – auf fremden PCs bleibt nichts zurück.</p>
+      <h3>Speicherplatz</h3>
+      <div id="diskInfo" class="muted small">…</div>
+      <table class="sizes" id="sizeTable"></table>
+      <div class="btns">
+        <button class="btn" id="btnOpenData">Datenordner öffnen</button>
+        <button class="btn" id="btnExport">Alle Chats exportieren (JSON)</button>
+      </div>
+      <h3>Sicherung</h3>
+      <p class="muted small">Sichert Chats, Gedächtnis, Einstellungen und deine Dateien als ZIP – <b>ohne API-Schlüssel</b> und ohne die ESP32-Werkzeuge (lassen sich neu einrichten). Beim Einspielen wird nichts überschrieben: fehlende Chats und Dateien kommen dazu, Notizen werden zusammengeführt.</p>
+      <div class="btns">
+        <button class="btn primary" id="btnBackup2">Jetzt sichern</button>
+        <button class="btn" id="btnRestore">Sicherung einspielen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<div id="dropZone" hidden><div><i data-i="clip" data-s="34"></i><br>Dateien hier ablegen<br><small>PDF, Word, Excel, Text, Code oder Bilder</small></div></div>
+
+<script src="vendor/marked.min.js"></script>
+<script src="vendor/purify.min.js"></script>
+<script src="i18n.js"></script>
+<script src="i18n-en.js"></script>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

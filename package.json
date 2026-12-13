@@ -1,0 +1,70 @@
+{
+  "name": "freechat",
+  "productName": "FreeChat",
+  "version": "1.0.3",
+  "description": "Kleiner KI-Chat im Claude-Desktop-Stil mit automatischem Wechsel kostenloser Online-Modelle",
+  "main": "app/main.js",
+  "author": "ZeroCool",
+  "license": "MIT",
+  "scripts": {
+    "start": "node build/bundle.js && electron .",
+    "test": "node test/run.js",
+    "build:win": "node build/bundle.js && electron-builder --win portable",
+    "build:mac": "node build/bundle.js && electron-builder --mac zip",
+    "bundle": "node build/bundle.js"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "docx": "^9.0.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1",
+    "marked": "^12.0.2",
+    "pptxgenjs": "^4.0.1",
+    "qrcode": "^1.5.4",
+    "unpdf": "^3.0.0"
+  },
+  "build": {
+    "appId": "de.zerocool.freechat",
+    "productName": "FreeChat",
+    "files": [
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": "zip",
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "portable": {
+      "artifactName": "FreeChat.exe"
+    },
+    "compression": "maximum",
+    "publish": null,
+    "extraResources": [
+      {
+        "from": "build/bin/wireproxy.exe",
+        "to": "wireproxy.exe"
+      },
+      {
+        "from": "build/bin/wireproxy-LICENSE.txt",
+        "to": "wireproxy-LICENSE.txt"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thomas5z-lang/freechat.git"
+  },
+  "homepage": "https://github.com/thomas5z-lang/freechat"
+}
