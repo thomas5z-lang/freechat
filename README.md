@@ -7,8 +7,6 @@ Portabel für den USB-Stick, ohne Abo, ohne Telemetrie. Von <b>ZeroCool</b>, geb
 
 <p align="center">Läuft unter <b>Windows 10/11</b>. Mac und Linux werden (noch) nicht unterstützt.</p>
 
-<p align="center">FreeChat ist und bleibt kostenlos. Wenn es dir gefällt: <a href="https://www.paypal.com/donate/?business=thomas3.ziegler%40hotmail.de&currency_code=EUR&item_name=FreeChat"><b>☕ Spendier mir einen Kaffee</b></a></p>
-
 <p align="center"><img src="docs/screenshot-chat.png" width="720" alt="FreeChat – Chatfenster"></p>
 
 ---
@@ -132,10 +130,6 @@ Bei jedem Versions-Tag (`v1.0.3` usw.) baut GitHub Actions automatisch die Windo
 ## Haftungsausschluss
 
 FreeChat ist ein privates, nicht-kommerzielles Hobbyprojekt und wird ohne jede Gewähr bereitgestellt (siehe [LICENSE](LICENSE)). Antworten kostenloser KI-Modelle können falsch sein – wichtige Informationen bitte prüfen. FreeChat steht in keiner Verbindung zu den genannten Anbietern und Marken. Du bist selbst dafür verantwortlich, deren Nutzungsbedingungen einzuhalten.
-
-## Unterstützen
-
-FreeChat ist ein Hobbyprojekt und bleibt kostenlos – ohne Werbung und ohne versteckte Funktionen. Wer mag, kann mir [einen Kaffee spendieren](https://www.paypal.com/donate/?business=thomas3.ziegler%40hotmail.de&currency_code=EUR&item_name=FreeChat). Das ist eine freiwillige Unterstützung, keine steuerlich absetzbare Spende.
 
 ## Lizenz
 
